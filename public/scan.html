@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สแกน QR - เจ้าหน้าที่</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #0f3460;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    color: white;
+  }
+  h1 {
+    font-size: 22px;
+    margin: 20px 0 6px;
+    text-align: center;
+  }
+  .subtitle { font-size: 13px; color: #aac4e0; margin-bottom: 20px; text-align: center; }
+
+  #scanner-container {
+    width: 100%;
+    max-width: 400px;
+    background: #1a1a2e;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  #reader { width: 100%; }
+
+  .manual-section {
+    width: 100%;
+    max-width: 400px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .manual-section p { font-size: 13px; color: #aac4e0; margin-bottom: 10px; }
+  .manual-row { display: flex; gap: 8px; }
+  .manual-row input {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: none;
+    font-size: 16px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    outline: none;
+  }
+  .manual-row button {
+    padding: 11px 18px;
+    background: #533483;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Result overlay */
+  #result-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  #result-overlay.show { display: flex; }
+  .result-box {
+    background: white;
+    border-radius: 20px;
+    padding: 32px 28px;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+    color: #1a1a2e;
+    position: relative;
+  }
+  .status-icon {
+    font-size: 64px;
+    line-height: 1;
+    margin-bottom: 14px;
+  }
+  .status-label {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .status-label.ok { color: #27ae60; }
+  .status-label.warn { color: #e67e22; }
+  .status-label.err { color: #e74c3c; }
+
+  .customer-name {
+    font-size: 26px;
+    font-weight: 700;
+    color: #0f3460;
+    margin: 12px 0 4px;
+  }
+  .customer-detail {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.8;
+    margin-bottom: 16px;
+  }
+  .code-badge {
+    display: inline-block;
+    background: #eef2ff;
+    color: #0f3460;
+    font-family: 'Courier New', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+  }
+  .time-info {
+    font-size: 12px;
+    color: #aaa;
+    margin-bottom: 20px;
+  }
+  .btn-close {
+    width: 100%;
+    padding: 13px;
+    background: #0f3460;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-close:hover { background: #533483; }
+
+  .already-badge {
+    display: inline-block;
+    background: #fff3cd;
+    color: #856404;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .admin-link {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #aac4e0;
+  }
+  .admin-link a { color: #7eb8f7; text-decoration: none; }
+</style>
+</head>
+<body>
+  <h1>สแกน QR เช็คอิน</h1>
+  <p class="subtitle">เจ้าหน้าที่ — ชี้กล้องที่ QR Code ของลูกค้า</p>
+
+  <div id="scanner-container">
+    <div id="reader"></div>
+  </div>
+
+  <div class="manual-section">
+    <p>หรือพิมพ์รหัส 8 หลักด้วยตนเอง</p>
+    <div class="manual-row">
+      <input type="text" id="manual-code" maxlength="8" placeholder="XXXXXXXX">
+      <button onclick="verifyManual()">ตรวจสอบ</button>
+    </div>
+  </div>
+
+  <p class="admin-link">ดูรายชื่อทั้งหมด → <a href="admin.html">Admin Dashboard</a></p>
+
+  <!-- Result overlay -->
+  <div id="result-overlay">
+    <div class="result-box">
+      <div class="status-icon" id="res-icon"></div>
+      <div class="status-label" id="res-label"></div>
+      <div id="already-badge" class="already-badge" style="display:none">เช็คอินแล้ว</div>
+      <div class="customer-name" id="res-name"></div>
+      <div class="customer-detail" id="res-detail"></div>
+      <div class="code-badge" id="res-code"></div>
+      <div class="time-info" id="res-time"></div>
+      <button class="btn-close" onclick="closeResult()">สแกนต่อ</button>
+    </div>
+  </div>
+
+<script>
+  let scanning = false;
+  let html5QrCode;
+
+  function startScanner() {
+    html5QrCode = new Html5Qrcode("reader");
+    html5QrCode.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 240, height: 240 } },
+      (decodedText) => {
+        if (scanning) return;
+        scanning = true;
+        html5QrCode.pause();
+        verify(decodedText.trim().toUpperCase());
+      },
+      () => {}
+    ).catch(err => {
+      document.getElementById('scanner-container').innerHTML =
+        '<p style="padding:20px;color:#aac4e0;text-align:center">ไม่สามารถเปิดกล้องได้<br>กรุณาใช้การพิมพ์รหัสด้านล่าง</p>';
+    });
+  }
+
+  async function verify(code) {
+    try {
+      const res = await fetch('/api/verify/' + code);
+      const data = await res.json();
+      showResult(data, code);
+    } catch (e) {
+      showError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์');
+    }
+  }
+
+  function verifyManual() {
+    const code = document.getElementById('manual-code').value.trim().toUpperCase();
+    if (code.length < 4) return alert('กรุณาพิมพ์รหัส');
+    verify(code);
+  }
+
+  function showResult(data, code) {
+    const overlay = document.getElementById('result-overlay');
+    const icon = document.getElementById('res-icon');
+    const label = document.getElementById('res-label');
+    const nameEl = document.getElementById('res-name');
+    const detailEl = document.getElementById('res-detail');
+    const codeEl = document.getElementById('res-code');
+    const timeEl = document.getElementById('res-time');
+    const alreadyBadge = document.getElementById('already-badge');
+
+    if (!data.success) {
+      icon.textContent = '❌';
+      label.textContent = 'ไม่พบรหัสนี้';
+      label.className = 'status-label err';
+      nameEl.textContent = '';
+      detailEl.textContent = data.error || 'รหัสไม่ถูกต้อง';
+      codeEl.textContent = code;
+      timeEl.textContent = '';
+      alreadyBadge.style.display = 'none';
+    } else if (data.alreadyCheckedIn) {
+      icon.textContent = '⚠️';
+      label.textContent = 'เช็คอินซ้ำ!';
+      label.className = 'status-label warn';
+      nameEl.textContent = data.name;
+      detailEl.textContent = (data.company ? data.company + '\n' : '') + data.phone;
+      codeEl.textContent = data.code;
+      alreadyBadge.style.display = 'inline-block';
+      timeEl.textContent = 'เช็คอินครั้งแรก: ' + formatTime(data.checked_in_at);
+    } else {
+      icon.textContent = '✅';
+      label.textContent = 'เช็คอินสำเร็จ!';
+      label.className = 'status-label ok';
+      nameEl.textContent = data.name;
+      detailEl.textContent = (data.company ? data.company + '\n' : '') + data.phone;
+      codeEl.textContent = data.code;
+      alreadyBadge.style.display = 'none';
+      timeEl.textContent = 'เวลา: ' + formatTime(data.checked_in_at);
+    }
+
+    overlay.classList.add('show');
+  }
+
+  function showError(msg) {
+    showResult({ success: false, error: msg }, '—');
+  }
+
+  function closeResult() {
+    document.getElementById('result-overlay').classList.remove('show');
+    document.getElementById('manual-code').value = '';
+    scanning = false;
+    if (html5QrCode) {
+      try { html5QrCode.resume(); } catch(e) {}
+    }
+  }
+
+  function formatTime(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return d.toLocaleDateString('th-TH') + ' ' + d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  document.getElementById('manual-code').addEventListener('keydown', e => {
+    if (e.key === 'Enter') verifyManual();
+  });
+
+  startScanner();
+</script>
+</body>
+</html>

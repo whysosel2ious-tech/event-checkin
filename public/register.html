@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ลงทะเบียนเข้างาน</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .card {
+    background: white;
+    border-radius: 20px;
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  .logo {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .logo h1 {
+    font-size: 26px;
+    color: #1a1a2e;
+    font-weight: 700;
+  }
+  .logo p {
+    color: #666;
+    font-size: 14px;
+    margin-top: 4px;
+  }
+  .form-group {
+    margin-bottom: 18px;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 6px;
+  }
+  label .required { color: #e74c3c; }
+  input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 15px;
+    transition: border-color 0.2s;
+    outline: none;
+    font-family: inherit;
+  }
+  input:focus { border-color: #0f3460; }
+  .btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #0f3460, #533483);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.2s;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Result */
+  #result { display: none; }
+  .result-card {
+    text-align: center;
+    padding: 10px 0;
+  }
+  .result-card h2 {
+    font-size: 20px;
+    color: #27ae60;
+    margin-bottom: 6px;
+  }
+  .result-card .greeting {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 20px;
+  }
+  .qr-box {
+    background: #f8f9fa;
+    border-radius: 16px;
+    padding: 20px;
+    display: inline-block;
+    margin-bottom: 20px;
+    border: 2px dashed #dee2e6;
+  }
+  .qr-box img { display: block; }
+  .code-display {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    color: #0f3460;
+    background: #eef2ff;
+    padding: 14px 24px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    font-family: 'Courier New', monospace;
+  }
+  .hint {
+    font-size: 13px;
+    color: #888;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .btn-back {
+    background: #e0e0e0;
+    color: #333;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .duplicate-badge {
+    display: inline-block;
+    background: #fff3cd;
+    color: #856404;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .error-msg {
+    background: #ffeaea;
+    color: #c0392b;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-top: 12px;
+    display: none;
+  }
+  .btn-print {
+    background: #27ae60;
+    color: white;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    cursor: pointer;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  @media print {
+    body { background: white; }
+    .card { box-shadow: none; }
+    .btn-print, .btn-back { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <!-- Registration Form -->
+  <div id="form-section">
+    <div class="logo">
+      <h1>ลงทะเบียนเข้างาน</h1>
+      <p>กรุณากรอกข้อมูลเพื่อรับรหัสและ QR Code</p>
+    </div>
+    <div class="form-group">
+      <label>ชื่อ-นามสกุล <span class="required">*</span></label>
+      <input type="text" id="name" placeholder="เช่น สมชาย ใจดี" autocomplete="name">
+    </div>
+    <div class="form-group">
+      <label>เบอร์โทรศัพท์ <span class="required">*</span></label>
+      <input type="tel" id="phone" placeholder="0812345678" autocomplete="tel">
+    </div>
+    <div class="form-group">
+      <label>อีเมล (ไม่บังคับ)</label>
+      <input type="email" id="email" placeholder="email@example.com" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label>บริษัท / องค์กร (ไม่บังคับ)</label>
+      <input type="text" id="company" placeholder="ชื่อบริษัท">
+    </div>
+    <button class="btn" onclick="register()" id="submit-btn">ลงทะเบียน</button>
+    <div class="error-msg" id="error-msg"></div>
+  </div>
+
+  <!-- Result -->
+  <div id="result">
+    <div class="result-card">
+      <h2 id="result-title">ลงทะเบียนสำเร็จ!</h2>
+      <div class="greeting" id="result-name"></div>
+      <div id="duplicate-badge" class="duplicate-badge" style="display:none">เคยลงทะเบียนแล้ว — นี่คือรหัสเดิมของคุณ</div>
+      <div class="qr-box">
+        <img id="qr-img" src="" width="220" height="220" alt="QR Code">
+      </div>
+      <div class="code-display" id="result-code"></div>
+      <p class="hint">แสดง QR Code หรือรหัสด้านบนแก่เจ้าหน้าที่ที่หน้างาน<br>กรุณาบันทึกหน้าจอนี้ไว้</p>
+      <button class="btn-print" onclick="window.print()">พิมพ์ / บันทึก PDF</button>
+      <button class="btn-back" onclick="resetForm()">ลงทะเบียนคนใหม่</button>
+    </div>
+  </div>
+</div>
+
+<script>
+async function register() {
+  const name = document.getElementById('name').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const company = document.getElementById('company').value.trim();
+  const errEl = document.getElementById('error-msg');
+  const btn = document.getElementById('submit-btn');
+
+  errEl.style.display = 'none';
+  if (!name) return showError('กรุณากรอกชื่อ-นามสกุล');
+  if (!phone || !/^0[0-9]{8,9}$/.test(phone.replace(/[-\s]/g, ''))) return showError('กรุณากรอกเบอร์โทรให้ถูกต้อง');
+
+  btn.disabled = true;
+  btn.textContent = 'กำลังบันทึก...';
+
+  try {
+    const res = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, phone: phone.replace(/[-\s]/g, ''), email, company })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showResult(data);
+    } else {
+      showError(data.error || 'เกิดข้อผิดพลาด กรุณาลองใหม่');
+    }
+  } catch (e) {
+    showError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้');
+  }
+  btn.disabled = false;
+  btn.textContent = 'ลงทะเบียน';
+}
+
+function showResult(data) {
+  document.getElementById('form-section').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('result-title').textContent = data.duplicate ? 'พบข้อมูลการลงทะเบียน' : 'ลงทะเบียนสำเร็จ!';
+  document.getElementById('result-name').textContent = 'ยินดีต้อนรับ ' + data.name;
+  document.getElementById('result-code').textContent = data.code;
+  document.getElementById('qr-img').src = data.qr;
+  document.getElementById('duplicate-badge').style.display = data.duplicate ? 'inline-block' : 'none';
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function resetForm() {
+  document.getElementById('form-section').style.display = 'block';
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('name').value = '';
+  document.getElementById('phone').value = '';
+  document.getElementById('email').value = '';
+  document.getElementById('company').value = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') register();
+});
+</script>
+</body>
+</html>
